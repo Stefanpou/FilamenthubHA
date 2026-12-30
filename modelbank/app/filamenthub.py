@@ -182,7 +182,7 @@ def stock_for(filaments: list[dict], spools: list[dict]) -> list[dict]:
 def norm(s: str) -> str:
     """Compact comparable name: lower case letters and digits only, without .3mf/.stl/.gcode and 'plate N'.
     'PowK+_holder_31jul22.3mf' and 'PowK_holder_31jul22' -> 'powkholder31jul22'."""
-    s = (s or "").lower().strip()
+    s = config.fold(s).strip()
     s = re.sub(r"\.(gcode\.)?(3mf|stl|gcode)$", "", s)
     s = re.sub(r"\bplate\s*\d+\b", " ", s)
     return re.sub(r"[^0-9a-zæøå]+", "", s)

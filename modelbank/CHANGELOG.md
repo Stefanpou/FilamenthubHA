@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- Søgning finder nu også filer med æ/ø/å, der er lagt ind fra en Mac (fx »låsebeslag«). macOS gemmer »å« som to tegn, så navnet lignede, men passede ikke. Det samme er rettet i versionsgruppering og match til printhistorik.
+- Search, version grouping and print matching now treat composed and decomposed letters (macOS file names) as equal.
+
 ## 0.6.0
 
 - Store filer kan nu uploades: Home Assistants Ingress afviser forespørgsler over 16 MB, så filer over 12 MB sendes i bidder på 8 MB og samles igen af Modelbank. En bid, der fejler på grund af netværket, prøves igen (op til 4 gange).

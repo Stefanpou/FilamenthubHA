@@ -122,7 +122,7 @@ def list_models(q: str = Query("", max_length=200), folder: str | None = Query(N
             gid[m["id"]] = g[0]["id"]
         gsize[g[0]["id"]] = len(g)
         gnewest[g[0]["id"]] = g[0]
-    words = [w for w in q.lower().split() if w]
+    words = [w for w in config.fold(q).split() if w]
     out = []
     for m in rows:
         f = _folder_of(m)
@@ -136,9 +136,9 @@ def list_models(q: str = Query("", max_length=200), folder: str | None = Query(N
             continue
         if words:
             meta = m["meta"] or {}
-            text = " ".join([m["name"], m["relpath"], m["designer"], m["notes"], " ".join(m["tags"]),
+            text = config.fold(" ".join([m["name"], m["relpath"], m["designer"], m["notes"], " ".join(m["tags"]),
                              " ".join(x.get("type") or "" for x in meta.get("filaments") or []),
-                             meta.get("title") or ""]).lower()
+                             meta.get("title") or ""]))
             if not all(w in text for w in words):
                 continue
         out.append(_card(m, counts.get(m["id"]) or {}))
@@ -161,7 +161,7 @@ def list_models(q: str = Query("", max_length=200), folder: str | None = Query(N
             cards.append(c)
         out = cards
     if sort == "name":
-        out.sort(key=lambda c: c["name"].lower())
+        out.sort(key=lambda c: config.fold(c["name"]))
     elif sort == "printed":
         out.sort(key=lambda c: -(c["printed"] or 0))
     elif sort == "size":
@@ -728,11 +728,11 @@ def fh_library(q: str = Query("", max_length=200)):
     entries, err = _library_or_none()
     if err or entries is None:
         raise HTTPException(503, err or "FilamentHub er ikke sat op")
-    words = [w for w in q.lower().split() if w]
+    words = [w for w in config.fold(q).split() if w]
     items = [{"task_id": str(e.get("task_id")), "title": e.get("title") or "", "end": e.get("end"),
               "weight": e.get("weight"), "has_photo": e.get("has_photo"), "has_cover": e.get("has_cover"),
               "plate": e.get("plate")}
-             for e in entries if all(w in (e.get("title") or "").lower() for w in words)]
+             for e in entries if all(w in config.fold(e.get("title")) for w in words)]
     return {"items": items[:300]}
 
 

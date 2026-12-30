@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import re
 
+from . import config
+
 STOP = {"bambu", "bambulab", "lab", "test", "print", "prints", "model", "models", "new", "ny", "nye", "the", "my", "min",
         "calibration", "kalibrering", "x1c", "x1e", "x2d", "p1s", "p1p", "p2s", "a1", "h2d", "h2s", "plate", "plade",
         "part", "parts", "del", "dele", "box", "holder", "holders", "case", "cover", "mount", "stand", "spool",
@@ -16,7 +18,7 @@ MIN_WORD = 6
 
 
 def tokens(name: str) -> list[str]:
-    s = (name or "").lower()
+    s = config.fold(name)
     s = re.sub(r"\.(gcode\.)?(3mf|stl)$", "", s.strip())
     s = re.sub(r"\(\d+\)", " ", s)                       # 'file (2)' duplicates
     return [t for t in re.split(r"[^0-9a-zæøå]+", s) if t and not VERSION.match(t)]

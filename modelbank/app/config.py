@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import socket
+import unicodedata
 from pathlib import Path
 
 DATA_DIR = Path(os.environ.get("MODELBANK_DATA_DIR", "/data"))
@@ -17,6 +18,12 @@ SCAN_MINUTES = float(os.environ.get("MODELBANK_SCAN_MINUTES", "10"))
 MAX_UPLOAD = 1024 * 1024 * 1024          # 1 GB per file
 EXTS = (".3mf", ".stl")
 TRASH = ".slettet"                          # deleted models are moved here (inside MODELS_DIR), not removed
+
+
+def fold(s: str | None) -> str:
+    """Lower case for comparing. macOS stores 'å' in file names as 'a' + a ring (NFD) while the keyboard sends one
+    character (NFC), so both sides are made NFC."""
+    return unicodedata.normalize("NFC", s or "").lower()
 
 
 def default_filamenthub_url() -> str:
